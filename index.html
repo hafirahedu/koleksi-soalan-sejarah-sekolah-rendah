@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>👑 Kuiz Istana Raja Melayu 👑</title>
+    <!-- Google Fonts untuk tipografi menarik -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #FFD700;
+            --secondary: #FF6B6B;
+            --success: #4CD137;
+            --danger: #E84118;
+            --bg-color: #F0F2F5;
+            --text-dark: #2F3640;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Quicksand', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: linear-gradient(135deg, #FFEAA7 0%, #FAB1A0 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: var(--text-dark);
+        }
+
+        h1, h2, h3 {
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 700;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 30px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+            width: 100%;
+            max-width: 650px;
+            padding: 30px;
+            text-align: center;
+            border: 6px solid #FFF;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Welcome Screen */
+        .logo-animation {
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        .input-badge {
+            width: 100%;
+            padding: 15px;
+            border: 3px solid #FFEAA7;
+            border-radius: 15px;
+            font-size: 18px;
+            margin: 20px 0;
+            text-align: center;
+            outline: none;
+            transition: 0.3s;
+            font-weight: bold;
+        }
+
+        .input-badge:focus {
+            border-color: var(--secondary);
+            box-shadow: 0 0 10px rgba(255,107,107,0.3);
+        }
+
+        .btn {
+            background: linear-gradient(to bottom, #FF6B6B, #EE5253);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 20px;
+            font-family: 'Fredoka', sans-serif;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #CD3434;
+            transition: all 0.1s ease;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+            margin: 10px;
+        }
+
+        .btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #CD3434;
+        }
+
+        .btn-yellow {
+            background: linear-gradient(to bottom, #FFD700, #FFA500);
+            box-shadow: 0 6px 0 #D48800;
+        }
+        .btn-yellow:active { box-shadow: 0 2px 0 #D48800; }
+
+        /* HUD */
+        .hud {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            background: #F8F9FA;
+            padding: 12px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 14px;
+            background: #E4E7EB;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(to right, #4CD137, #44BD32);
+            border-radius: 10px;
+            transition: width 0.4s ease;
+        }
+
+        /* Quiz Body */
+        .question-text {
+            font-size: 22px;
+            margin-bottom: 25px;
+            color: #2F3640;
+            line-height: 1.4;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .option-card {
+            background: #F8F9FA;
+            border: 3px solid #E4E7EB;
+            border-radius: 20px;
+            padding: 16px 20px;
+            text-align: left;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+        }
+
+        .option-letter {
+            background: #E4E7EB;
+            width: 35px;
+            height: 35px;
+            border-radius: 50px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-right: 15px;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .option-card:hover {
+            transform: translateY(-2px);
+            background: #FFF;
+            border-color: #A4B0BE;
+        }
+
+        .option-card.correct {
+            background: #D4EDDA !important;
+            border-color: var(--success) !important;
+            color: #155724;
+        }
+        .option-card.correct .option-letter { background: var(--success); color: white; }
+
+        .option-card.wrong {
+            background: #F8D7DA !important;
+            border-color: var(--danger) !important;
+            color: #721C24;
+        }
+        .option-card.wrong .option-letter { background: var(--danger); color: white; }
+
+        /* Leaderboard Table */
+        .leaderboard-box {
+            background: #F8F9FA;
+            border-radius: 20px;
+            padding: 15px;
+            margin: 20px 0;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: left;
+        }
+        th { font-family: 'Fredoka', sans-serif; color: #7F8C8D; border-bottom: 2px solid #E4E7EB;}
+        tr:nth-child(even) { background-color: #F1F2F6; }
+        .top-three { font-weight: bold; color: #FF9F43; }
+
+        /* Confetti Canvas */
+        #confetti {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+    </style>
+
+    <!-- Firebase SDK Modular / Compatibility Mode -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+</head>
+<body>
+
+    <div class="game-container">
+        <canvas id="confetti"></canvas>
+
+        <!-- SKRIN 1: DAFTAR MASUK MULA -->
+        <div id="screen-start" class="screen active">
+            <div class="logo-animation">👑</div>
+            <h1>Kuiz Istana Raja Melayu</h1>
+            <p style="margin-top: 10px; color: #7F8C8D;">Jom uji pengetahuan sejarah anda dengan cara yang seronok!</p>
+            <input type="text" id="player-name" class="input-badge" placeholder="Masukkan nama manja kamu..." maxlength="15">
+            <br>
+            <button class="btn" onclick="startGame()">Mula Kembara! 🚀</button>
+        </div>
+
+        <!-- SKRIN 2: PERMAINAN KUIZ BERMULA -->
+        <div id="screen-quiz" class="screen">
+            <div class="hud">
+                <span id="hud-question">Soalan: 1/39</span>
+                <span id="hud-score" style="color: #FF9F43;">⭐ 0</span>
+            </div>
+            <div class="progress-bar-container">
+                <div id="progress-bar" class="progress-bar"></div>
+            </div>
+            <div id="question-text" class="question-text">Memuatkan Soalan...</div>
+            <div class="options-grid" id="options-container">
+                <!-- Pilihan Jawapan akan dimasukkan oleh JS -->
+            </div>
+        </div>
+
+        <!-- SKRIN 3: KEPUTUSAN & PAPAN PENDAHULU -->
+        <div id="screen-result" class="screen">
+            <div class="logo-animation">🎉</div>
+            <h2>Tahniah, <span id="end-player-name">Pemain</span>!</h2>
+            <h1 style="font-size: 45px; margin: 15px 0; color: #4CD137;">Skor: <span id="final-score">0</span></h1>
+            <p id="feedback-text">Hebat sungguh ilmu sejarah kamu!</p>
+            
+            <h3 style="margin-top: 25px; text-align: left;">🏆 Papan Pendahulu (Top 10):</h3>
+            <div class="leaderboard-box">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Nama Hero</th>
+                            <th>Skor ⭐</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboard-data">
+                        <tr><td colspan="3">Mengira kedudukan...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <button class="btn btn-yellow" onclick="restartGame()">Main Lagi 🔄</button>
+        </div>
+    </div>
+
+    <script>
+        // --- CONFIG FIREBASE ANDA ---
+        const firebaseConfig = {
+            apiKey: "AIzaSyBVexrE0Z8UdEIz-FATjk-wN9e6EINkZGc",
+            authDomain: "koleksi-soalan-sejarah-sr.firebaseapp.com",
+            databaseURL: "https://koleksi-soalan-sejarah-sr-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "koleksi-soalan-sejarah-sr",
+            storageBucket: "koleksi-soalan-sejarah-sr.firebasestorage.app",
+            messagingSenderId: "48231832709",
+            appId: "1:48231832709:web:170f6f83a217726700ddec"
+        };
+        
+        // Memulakan Firebase
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        // --- DATA SOALAN BESERTA KUNCI JAWAPAN YANG BETUL ---
+        const quizData = [
+            { q: "Bilakah institusi raja mula diwarisi?", a: "Sejak zaman Pra Sejarah.", b: "Sejak zaman KerajaanMelayu Awal.", c: "Sejak pihak penjajah datang ke negara kita.", d: "Sejak Tanah Melayu mencapai kemerdekaan.", correct: "b" },
+            { q: "Raja mula menggunakan gelaran Sultan sejak bila?", a: "Selepas kedatangan Agama Islam.", b: "Sebelumkedatangan Agama Islam.", c: "Selepas zaman kesultanan melayu Melaka.", d: "Sebelumzaman kesultanan melayu Melaka.", correct: "a" },
+            { q: "Berapa buah negeri di negara kita yang mengamalkan institusi raja?", a: "7", b: "8", c: "9", d: "10", correct: "c" },
+            { q: "Gelaran \"SULTAN\" digunakan di berapa buah negeri?", a: "7", b: "8", c: "9", d: "10", correct: "a" },
+            { q: "Negeri mana yang menggunakan gelaran Yang di-Pertua Negeri?", a: "Perlis, Kedah, Kelantan dan Terengganu.", b: "Pulau Pinang, Melaka dan Singapura.", c: "Melaka, Pulau Pinang, Sabah dan Sarawak.", d: "Pahang, Selangor, Perak dan Negeri Sembilan", correct: "c" },
+            { q: "Sikap taat setia rakyat terhadap raja telah ditulis dalam sebuah buku iaitu?", a: "Hikayat Raja-Raja Melayu", b: "Kisah KesetiaanRakyat", c: "Cerita Demang Lebar Daun", d: "SulalatusSalatin", correct: "d" },
+            { q: "Waadat ialah perjanjian taat setia antara raja dengan rakyat. Siapakah raja yang terlibat dalam perjanjian ini?", a: "Seri Teri Buana.", b: "Demang Lebar Daun.", c: "Syeikh Abdul Aziz.", d: "Megat IskandarShah.", correct: "a" },
+            { q: "Selepas Merdeka, konsep Waadat termaktub dalam prinsip Rukun Negara ke berapa?", a: "Pertama.", b: "Kedua.", c: "Ketiga.", d: "Keempat.", correct: "b" },
+            { q: "Berapa buah negara di dunia yang mengamalkan institusi raja?", a: "40 buah negara.", b: "41 buah negara.", c: "42 buah negara.", d: "43 buah negara.", correct: "d" },
+            { q: "Antara negara yang mengamalkan institusi raja di dunia ialah?", a: "Singapura, Malaysia dan Maghribi", b: "Indonesia, United Kingdom dan Denmark", c: "Thailand, Maghribi dan United Kingdom", d: "Malaysia,Indonesia dan Thailand", correct: "c" },
+            { q: "Apakah kedudukan utama raja atau sultan sejak zaman Kerajaan Melayu Awal?", a: "Penasihat undang-undang negeri", b: "Ketua kerajaannegeri baginda", c: "Pentadbir bagi pihak British", d: "Wakil mutlak GabenorJepun", correct: "b" },
+            { q: "Siapakah yang bertanggungjawab membantu raja atau sultan dalam urusan pentadbiran kerajaan pada zaman KerajaanMelayu Awal?", a: "Penasihat British", b: "GabenorJepun", c: "Para pembesar", d: "Ahli Majlis Eksekutif", correct: "c" },
+            { q: "Antara berikut, yang manakah ditentukan secara mutlak oleh raja atau sultan pada zaman Kerajaan Melayu Awal?", a: "Segala dasar perundangan dan kehakiman", b: "Peraturanperlembagaan bertulis sahaja", c: "Pelantikan Perdana Menteri Malaysia", d: "Arahan pentadbiran daripadahpihak luar", correct: "a" },
+            { q: "Berdasarkan catatan sejarah, hubungan diplomatik pada zaman Kerajaan Melayu Awal ditentukan oleh:", a: "Majlis Eksekutif", b: "Perdana Menteridan Jemaah Menteri", c: "Pihak berkuasa penjajah", d: "Raja atau sultan sendiri", correct: "d" },
+            { q: "Apakah perubahan yang berlaku terhadap kuasa mutlak raja atau sultan semasa zaman Penjajahan British?", a: "Kuasa mutlak raja dikukuhkan lagi", b: "Raja atau sultan tidak mempunyai kuasa mutlak dalam pemerintahan", c: "Kuasa mutlak diserahkan sepenuhnya kepada pembesar", d: "Pentadbiran negara ditukar menjadi sistem republic", correct: "b" },
+            { q: "Walaupun kuasa pemerintahan terjejas semasa pentadbiran British, raja atau sultan kekal sebagai ketua bagi:", a: "Hal ehwal ekonomi luar negara", b: "Agama Islam dan adat istiadatMelayu di negeri baginda", c: "Jabatan Kehakiman Awam dan Persekutuan", d: "Seluruh Majlis Perundangan British", correct: "b" },
+            { q: "Siapakah yang dilantik bagi setiap negeri untuk menguruskan pentadbiran negeri semasa zaman British?", a: "Gabenor Jepun", b: "PenasihatBritish", c: "Menteri Besar", d: "JemaahMenteri", correct: "b" },
+            { q: "Bagaimanakah kedudukan raja atau sultan semasa zaman Pendudukan Jepun?", a: "Dikekalkan sebagai ketua negeri tanpa kuasa mutlak pemerintahan", b: "Diisytiharkan sebagai pemegang kuasatertinggi ekonomi", c: "Dihapuskan terus daripada sistempemerintahan tempatan", d: "Dilantik menjadi ketua angkatan tentera Jepun", correct: "a" },
+            { q: "Siapakah yang sebenarnya menguruskan keseluruhan pentadbiran negeri-negeri Melayu padazaman Pendudukan Jepun?", a: "Penasihat Jepun", b: "GabenorJepun", c: "Menteri Jepun", d: "Majlis Jepun", correct: "b" },
+            { q: "Semasa zaman Pendudukan Jepun, peranan raja atau sultan dihadkan hanya sebagai ketua bagi:", a: "Pentadbiran tentera dan polis", b: "Hubungandiplomatik antarabangsa", c: "Agama Islam dan adat istiadat Melayu di negeri masing-masing", d: "Urusan perdagangan luar pantai", correct: "c" },
+            { q: "Apakah sistem pemerintahan berkaitan institusi raja yangdiperkenalkan selepas negara mencapai kemerdekaan?", a: "Sistem Raja Mutlak", b: "Sistem Beraja Persekutuan British", c: "Sistem Raja Berperlembagaan", d: "Sistem Pentadbiran Gabenor", correct: "c" },
+            { q: "Selepas merdeka, kuasa raja atau sultan adalah tertakluk di bawah:", a: "Perlembagaan Negeri", b: "Arahan PenasihatAsing", c: "Kuasa Mutlak Raja", d: "KeputusanPerdana Menteri semata-mata", correct: "a" },
+            { q: "Siapakah yang mengetuai pentadbiran negeri selepas era kemerdekaan?", a: "Yang di-Pertuan Agong", b: "MenteriBesar dan dibantu oleh Majlis Eksekutif", c: "Jemaah Menteridan Penasihat", d: "Raja-rajaMelayu secara bergilir", correct: "b" },
+            { q: "Bagaimanakah jawatan institusi Yang di-Pertuan Agong diisi selepas negara mencapai kemerdekaan?", a: "Dipilih secara warisan mutlak daripada satu keluarga diraja sahaja", b: "Dilantik oleh Perdana Menteri berdasarkan tempoh parlimen", c: "Dipilih secara bergilir dalam kalangan sembilan orang raja Melayu", d: "Ditentukan melalui undian majoriti rakyat Malaysia", correct: "c" },
+            { q: "Pada peringkat Persekutuan (negara) hari ini, pentadbiran negara diketuai oleh Perdana Menteridan dibantu oleh:", a: "Penasihat British", b: "JemaahMenteri", c: "Gabenor Negeri", d: "Majlis Raja-Raja sahaja", correct: "b" },
+            { q: "Apakah gelaran pemerintah tertinggi bagi negeriSabah?", a: "Yang di-Pertua Negeri", b: "Sultan", c: "Raja", d: "Yang di-PertuanBesar", correct: "a" },
+            { q: "Apakah gelaran pemerintah tertinggi bagi negeri Johor?", a: "Yang di-Pertua Negeri", b: "Sultan", c: "Raja", d: "Yang di-PertuanBesar", correct: "b" },
+            { q: "Apakah gelaran pemerintah tertinggi bagi negeri Melaka?", a: "Yang di-Pertua Negeri", b: "Sultan", c: "Raja", d: "Yang di-PertuanBesar", correct: "a" },
+            { q: "Apakah gelaran pemerintah tertinggi bagi negeri Selangor?", a: "Yang di-Pertua Negeri", b: "Sultan", c: "Raja", d: "Yang di-PertuanBesar", correct: "b" },
+            { q: "Apakah gelaran pemerintah tertinggi bagi negeri Perlis?", a: "Yang di-Pertua Negeri", b: "Sultan", c: "Raja", d: "Yang di-PertuanBesar", correct: "c" },
+            { q: "Apakah gelaran pemerintah tertinggi bagi negeri Kelantan?", a: "Yang di-Pertua Negeri", b: "Sultan", c: "Raja", d: "Yang di-PertuanBesar", correct: "b" },
+            { q: "Apakah gelaran pemerintah tertinggi bagi negeri Negeri Sembilan?", a: "Yang di-Pertua Negeri", b: "Sultan", c: "Raja", d: "Yang di-PertuanBesar", correct: "d" },
+            { q: "Apakah gelaran pemerintah tertinggi bagi negeriTerengganu?", a: "Yang di-Pertua Negeri", b: "Sultan", c: "Raja", d: "Yang di-PertuanBesar", correct: "b" },
+            { q: "Apakah gelaran pemerintah tertinggi bagi negeri Pulau Pinang?", a: "Yang di-Pertua Negeri", b: "Sultan", c: "Raja", d: "Yang di-PertuanBesar", correct: "a" },
+            { q: "Apakah gelaran pemerintah tertinggi bagi negeri Pahang?", a: "Yang di-Pertua Negeri", b: "Sultan", c: "Raja", d: "Yang di-PertuanBesar", correct: "b" },
+            { q: "Apakah gelaran pemerintah tertinggi bagi negeri Sarawak?", a: "Yang di-Pertua Negeri", b: "Sultan", c: "Raja", d: "Yang di-PertuanBesar", correct: "a" },
+            { q: "Apakah gelaran pemerintah tertinggi bagi negeri Perak?", a: "Yang di-Pertua Negeri", b: "Sultan", c: "Raja", d: "Yang di-PertuanBesar", correct: "b" },
+            { q: "Apakah gelaran pemerintah tertinggi bagi negeri Kedah?", a: "Yang di-Pertua Negeri", b: "Sultan", c: "Raja", d: "Yang di-PertuanBesar", correct: "b" },
+            { q: "Apakah kepentingan menghargai institusi raja di negara kita?", a: "Menghapuskan amalan sistem demokrasi", b: "Mengurangkan kuasa badan eksekutif", c: "Menjamin keamanan dan kestabilan negara", d: "Memberi peluang kepada kuasa asing untuk menguasai negara kita", correct: "c" }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let playerName = "";
+        let acceptInput = true;
+
+        // --- SISTEM AUDIO SINTETIK (Tiada fail audio luaran diperlukan) ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playTone(freq, type, duration) {
+            try {
+                let osc = audioCtx.createOscillator();
+                let gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.value = freq;
+                gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch(e) {}
+        }
+
+        function playSound(style) {
+            if(style === 'correct') {
+                playTone(523.25, 'triangle', 0.15); // C5
+                setTimeout(() => playTone(659.25, 'triangle', 0.3), 100); // E5
+            } else if(style === 'wrong') {
+                playTone(196.00, 'sawtooth', 0.4); // G3
+            } else if(style === 'victory') {
+                playTone(523.25, 'sine', 0.2);
+                setTimeout(() => playTone(659.25, 'sine', 0.2), 150);
+                setTimeout(() => playTone(783.99, 'sine', 0.4), 300);
+            }
+        }
+
+        // --- SISTEM KENDALIAN KUIZ ---
+        function changeScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function startGame() {
+            const nameInput = document.getElementById('player-name').value.trim();
+            if(!nameInput) {
+                alert("Sila masukkan nama manja anda dahulu! 😊");
+                return;
+            }
+            playerName = nameInput;
+            currentQuestionIndex = 0;
+            score = 0;
+            
+            document.getElementById('hud-score').innerText = "⭐ 0";
+            changeScreen('screen-quiz');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            acceptInput = true;
+            const currentQuestion = quizData[currentQuestionIndex];
+            
+            // Kemaskini HUD
+            document.getElementById('hud-question').innerText = `Soalan: ${currentQuestionIndex + 1}/${quizData.length}`;
+            const progressPercent = ((currentQuestionIndex) / quizData.length) * 100;
+            document.getElementById('progress-bar').style.width = progressPercent + "%";
+
+            // Papar Teks Soalan
+            document.getElementById('question-text').innerText = `${currentQuestionIndex + 1}. ${currentQuestion.q}`;
+
+            // Papar Pilihan Jawapan
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+
+            ['a', 'b', 'c', 'd'].forEach(letter => {
+                const optionText = currentQuestion[letter];
+                if (optionText) {
+                    const card = document.createElement('div');
+                    card.className = 'option-card';
+                    card.innerHTML = `<div class="option-letter">${letter.toUpperCase()}</div><div>${optionText}</div>`;
+                    card.onclick = () => selectAnswer(letter, card);
+                    container.appendChild(card);
+                }
+            });
+        }
+
+        function selectAnswer(chosenLetter, selectedLinearElement) {
+            if(!acceptInput) return;
+            acceptInput = false;
+
+            const correctAnswer = quizData[currentQuestionIndex].correct;
+            
+            if(chosenLetter === correctAnswer) {
+                selectedLinearElement.classList.add('correct');
+                score += 10;
+                document.getElementById('hud-score').innerText = `⭐ ${score}`;
+                playSound('correct');
+            } else {
+                selectedLinearElement.classList.add('wrong');
+                playSound('wrong');
+                // Tunjukkan jawapan yang betul
+                const cards = document.getElementById('options-container').children;
+                ['a', 'b', 'c', 'd'].forEach((letter, idx) => {
+                    if(letter === correctAnswer) {
+                        cards[idx].classList.add('correct');
+                    }
+                });
+            }
+
+            // Seterusnya selepas 1.5 saat
+            setTimeout(() => {
+                currentQuestionIndex++;
+                if(currentQuestionIndex < quizData.length) {
+                    showQuestion();
+                } else {
+                    endGame();
+                }
+            }, 1500);
+        }
+
+        function endGame() {
+            document.getElementById('progress-bar').style.width = "100%";
+            document.getElementById('end-player-name').innerText = playerName;
+            document.getElementById('final-score').innerText = score;
+
+            if(score > 300) {
+                document.getElementById('feedback-text').innerText = "Hebat! Kamu layak jadi Ahli Sejarah Diraja! 🥳👑";
+            } else if (score > 150) {
+                document.getElementById('feedback-text').innerText = "Bagus sungguh! Teruskan usaha belajar lagi! 🌟";
+            } else {
+                document.getElementById('feedback-text').innerText = "Boleh cuba lagi, jangan putus asa okay! 💪";
+            }
+
+            changeScreen('screen-result');
+            playSound('victory');
+            startConfetti();
+
+            // Simpan Skor ke Firebase Realtime Database
+            database.ref('leaderboard').push({
+                name: playerName,
+                score: score,
+                timestamp: firebase.database.ServerValue.TIMESTAMP
+            });
+
+            loadLeaderboard();
+        }
+
+        function loadLeaderboard() {
+            database.ref('leaderboard').orderByChild('score').limitToLast(10).on('value', snapshot => {
+                const tbody = document.getElementById('leaderboard-data');
+                tbody.innerHTML = '';
+                
+                let records = [];
+                snapshot.forEach(child => {
+                    records.push(child.val());
+                });
+                
+                // Firebase menyusun secara menaik, kita terbalikkan untuk tertinggi di atas
+                records.reverse();
+
+                if(records.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="3">Menjadi yang pertama mencatat skor!</td></tr>';
+                    return;
+                }
+
+                records.forEach((player, index) => {
+                    const row = document.createElement('tr');
+                    if(index < 3) row.className = 'top-three';
+                    
+                    let medal = index + 1;
+                    if(index === 0) medal = '🥇';
+                    if(index === 1) medal = '🥈';
+                    if(index === 2) medal = '🥉';
+
+                    row.innerHTML = `<td>${medal}</td><td>${escapeHtml(player.name)}</td><td>${player.score}</td>`;
+                    tbody.appendChild(row);
+                });
+            });
+        }
+
+        function restartGame() {
+            stopConfetti();
+            document.getElementById('player-name').value = '';
+            changeScreen('screen-start');
+        }
+
+        function escapeHtml(text) {
+            return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        }
+
+        // --- ANIMASI KANVAS KEPUTUSAN (CONFETTI) ---
+        const canvas = document.getElementById('confetti');
+        const ctx = canvas.getContext('2d');
+        let confettiActive = false;
+        let pieces = [];
+
+        function startConfetti() {
+            canvas.width = canvas.parentElement.clientWidth;
+            canvas.height = canvas.parentElement.clientHeight;
+            confettiActive = true;
+            pieces = [];
+            for (let i = 0; i < 80; i++) {
+                pieces.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    r: Math.random() * 6 + 4,
+                    d: Math.random() * canvas.height,
+                    color: `hsl(${Math.random() * 360}, 100%, 50%)`,
+                    tilt: Math.random() * 10 - 5
+                });
+            }
+            updateConfetti();
+        }
+
+        function updateConfetti() {
+            if (!confettiActive) return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            pieces.forEach((p, index) => {
+                p.y += Math.cos(p.d) + 1 + p.r / 2;
+                p.tilt += 0.1;
+                ctx.beginPath();
+                ctx.lineWidth = p.r;
+                ctx.strokeStyle = p.color;
+                ctx.moveTo(p.x + p.tilt + p.r / 2, p.y);
+                ctx.lineTo(p.x + p.tilt, p.y + p.tilt + p.r / 2);
+                ctx.stroke();
+
+                if (p.y > canvas.height) {
+                    pieces[index] = p;
+                    p.x = Math.random() * canvas.width;
+                    p.y = -20;
+                }
+            });
+            requestAnimationFrame(updateConfetti);
+        }
+
+        function stopConfetti() {
+            confettiActive = false;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+    </script>
+</body>
+</html>
